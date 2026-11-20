@@ -1,0 +1,132 @@
+/*
+ * Program: Circular queue implementation using an array (C++)
+ *
+ * What this program does:
+ *   It builds a queue of fixed size and demonstrates its basic operations:
+ *   Enqueue (enqueue), remove (dequeue), peek, isEmpty, isFull and size.
+ *
+ * What a queue is:
+ *   A queue follows the FIFO rule (First In, First Out). The element that
+ *   enters first is the first one to leave, like people lining up at a bank.
+ *     - New elements are added at the REAR.
+ *     - Elements are removed from the FRONT.
+ *
+ * Why it is "circular":
+ *   In a simple queue, space freed at the start of the array is never used
+ *   again. Here, when front or rear reaches the end of the array, it wraps
+ *   back to index 0, so freed slots are reused.
+ *
+ * How it is implemented:
+ *   - An array of fixed size (MAX) stores the elements.
+ *   - front  : index of the first element (the next one to be removed).
+ *   - rear   : index of the last element added.
+ *   - itemCount : number of elements currently stored. Keeping this count
+ *     makes it easy to tell a full queue from an empty one, because in a
+ *     circular queue front and rear can look the same in both cases.
+ */
+
+#include <iostream>
+using namespace std;
+
+#define MAX 6               // Maximum number of elements the queue can hold
+
+int intArray[MAX];          // Array that stores the queue elements
+int front = 0;              // Index of the first element; starts at the first slot
+int rear = -1;              // Index of the last element; -1 means nothing added yet
+int itemCount = 0;          // How many elements are currently in the queue
+
+/* peek: returns the element at the front WITHOUT removing it.
+ * If the queue is empty there is nothing to read, so a message is shown
+ * and -1 is returned to signal that no value exists. */
+int peek() {
+    if (itemCount == 0) {
+        cout << "Nothing to peek, queue is empty." << endl;
+        return -1;
+    }
+    return intArray[front];
+}
+
+/* isEmpty: returns true if the queue has no elements. */
+bool isEmpty() {
+    return itemCount == 0;
+}
+
+/* isFull: returns true if the queue has reached its maximum size. */
+bool isFull() {
+    return itemCount == MAX;
+}
+
+/* size: returns the number of elements currently in the queue. */
+int size() {
+    return itemCount;
+}
+
+/* Enqueue: adds a new element at the rear of the queue (enqueue).
+ * Steps:
+ *   1. Check that the queue is not full (otherwise it is an overflow).
+ *   2. If rear is already at the last index, wrap it round to -1 so that
+ *      the next step moves it to index 0 (this is the circular part).
+ *   3. Move rear forward by one and store the data in that slot.
+ *   4. Increase itemCount. */
+void Enqueue(int data) {
+    if (isFull()) {
+        cout << "Could not Enqueue " << data << ", queue is full." << endl;
+        return;
+    }
+    rear = (rear + 1) % MAX     //Wrap Around. When a small number is moduloed, that number is returned
+    intArray[++rear] = data;    // Move rear forward first, then store the data
+    itemCount++;
+}
+
+/* Dequeue: removes the element at the front and returns it (dequeue).
+ * Steps:
+ *   1. Check that the queue is not empty (otherwise it is an underflow).
+ *   2. Read the value at front, then move front forward by one.
+ *   3. If front has gone past the last index, wrap it back to 0.
+ *   4. Decrease itemCount.
+ * If the queue is empty, a message is shown and -1 is returned. */
+int Dequeue() {
+    if (isEmpty()) {
+        cout << "Could not remove data, queue is empty." << endl;
+        return -1;
+    }
+    int data = intArray[front++];   // Read the front value, then move front forward
+    
+    front = (front + 1) % MAX //Wrap Around
+    itemCount--;
+    return data;
+}
+
+int main() {
+    // Enqueue 6 items. The queue has room for exactly 6 (MAX), so it becomes full.
+    Enqueue(3);
+    Enqueue(5);
+    Enqueue(9);
+    Enqueue(1);
+    Enqueue(12);
+    Enqueue(15);
+
+    cout << "Queue size: " << size();
+
+    // Print the array from index 0 to MAX - 1.
+    // The queue is full here, so every slot holds a real element.
+    cout << "\nQueue: ";
+    for (int i = 0; i < MAX; i++) {
+        cout << intArray[i] << " ";
+    }
+
+    if (isFull()) {
+        cout << "\nQueue is full!";
+    }
+
+    // Remove one item. Because a queue is FIFO, this removes 3, the first
+    // element that was Enqueueed.
+    int num = Dequeue();
+    cout << "\nElement removed: " << num;
+    cout << "\nQueue size after deletion: " << size();
+
+    // The new front is now 5, the second element that was Enqueueed.
+    cout << "\nElement at front: " << peek() << endl;
+
+    return 0;
+}
