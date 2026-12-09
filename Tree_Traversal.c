@@ -57,7 +57,24 @@ void insert(int data) {
    }
 }
 
-// 3. FUNCTION TO READ THE TREE (IN-ORDER)
+//3. FUNCTION TO SEARCH FOR A NUMBER IN THE TREE
+int search(int data) {
+   struct node *current = root;  // Start our scout at the top of the tree
+
+   // Loop down the tree until we find the number or hit a dead end
+   while(current != NULL) {
+      if(current->data == data) { // Found it!
+         return 1;                 // Return true (1)
+      } else if(data < current->data) {
+         current = current->leftChild;  // Go left
+      } else {
+         current = current->rightChild; // Go right
+      }
+   }
+   return 0;                     // If we reach here, the number is not in the tree
+}
+
+// 4. FUNCTION TO READ THE TREE (IN-ORDER)
 void inorder_traversal(struct node* root) {
    // Base case: Only keep going if we haven't hit a dead end (NULL)
    if(root != NULL) {
@@ -67,7 +84,7 @@ void inorder_traversal(struct node* root) {
    }
 }
 
-// 4. FUNCTION TO READ THE TREE (PRE-ORDER)
+// 5. FUNCTION TO READ THE TREE (PRE-ORDER)
 void preorder_traversal(struct node* root) {
    // Base case: Only keep going if we haven't hit a dead end (NULL)
    if(root != NULL) {
@@ -77,7 +94,7 @@ void preorder_traversal(struct node* root) {
    }
 }
 
-// 5. FUNCTION TO READ THE TREE (POST-ORDER)
+// 6. FUNCTION TO READ THE TREE (POST-ORDER)
 void postorder_traversal(struct node* root) {
    // Base case: Only keep going if we haven't hit a dead end (NULL)
    if(root != NULL) {
@@ -87,7 +104,7 @@ void postorder_traversal(struct node* root) {
    }
 }
 
-// 6. MAIN PROGRAM
+// 7. MAIN PROGRAM
 int main() {
    int i;
    struct node* root = NULL;  // Initialize the root of the tree
