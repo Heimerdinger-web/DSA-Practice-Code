@@ -13,7 +13,7 @@ struct Node {
 int max(int a, int b);
 
 // Safely get the height of a node (returns 0 if the node doesn't exist)
-int height(struct Node *N){
+int height(struct Node *N){//We pass a pointer as a parameter to the function, which allows us to access the node's heigh property.
    if (N == NULL)
       return 0;
    return N->height;
@@ -95,7 +95,7 @@ struct Node *insertNode(struct Node *node, int data){
 
    // 4. Fix the 4 possible imbalance cases:
    //The "data < node->leftChild"
-   if (balance > 1 && data < node->leftChild->data)        // Left-Left (LL): Checks whether the node is heavy on the left (balance > 1), and whether the new data is smaller than the left child's data (data < node->leftchild->data).
+   if (balance > 1 && data < node->leftChild->data)        // Left-Left (LL): Checks whether the node is heavy on the left (balance > 1), and whether the new data is smaller than the left child's data (data < node->leftchild->data). Knowing a node is heavy on the left (balance > 1) onl tells you the problem is on the left side - it doesn't tell you whether the tree is a straight line (LL) or a bent zigzag (LR). To determine which rotation to perform, you need to compare the new data with the left child's data. If the new data is smaller than the left child's data, it means the new node was inserted into the left subtree of the left child, creating a straight line (LL) imbalance. In this case, a single right rotation is sufficient to fix the imbalance.
       return rightRotate(node);
    if (balance < -1 && data > node->rightChild->data)      // Right-Right (RR): Checks whether the node is heavy on the right (balance < -1), and whether the new data is larger than the right child's data (data > node->rightchild->data).
       return leftRotate(node);
@@ -112,6 +112,7 @@ struct Node *insertNode(struct Node *node, int data){
 }
 
 // Find the node with the smallest number (used during deletion to find the in-order successor)
+// This function is called when deleting a node with two children. It finds the smallest value in the right subtree, which is the next largest number after the node being deleted. This value will replace the deleted node's value to maintain the binary search tree property.
 struct Node *minValueNode(struct Node *node){
    struct Node *current = node;
    // Keep going left until there are no smaller numbers
@@ -136,6 +137,8 @@ struct Node *deleteNode(struct Node *root, int data){
       // Case A & B: Node has 0 children (leaf) OR only 1 child
       if ((root->leftChild == NULL) || (root->rightChild == NULL)) {
          // Grab whichever child exists (or NULL if it's a leaf)
+         // Does root have a left child? if YES, set temp to the left child, if NO, set temp to the right child
+         // temp pointer temporarily holds the memory address of the node to be freed.
          struct Node *temp = root->leftChild ? root->leftChild : root->rightChild;//Checks if the left child exists; if it does, temp points to it. If not, temp points to the right child (which may also be NULL if it's a leaf).
 
          if (temp == NULL) {
@@ -143,7 +146,7 @@ struct Node *deleteNode(struct Node *root, int data){
             temp = root;
             root = NULL;
          } else {
-            // One child: overwrite this node's contents with its single child's contents
+            // One child: overwrite this node's(the root node's content) contents with its single child's contents
             *root = *temp;//The asteriks dereferences both pointers, effectively copying the contents of the child node(temp) into the current node (root). This means the root node now contains the data of its child, and the child node can be deleted without losing the tree structure.
          }
          free(temp); // Free the unused memory
