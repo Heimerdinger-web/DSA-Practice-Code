@@ -176,21 +176,21 @@ struct Node *deleteNode(struct Node *root, int data){
 
    // 4. Rebalance using child balance factors (since there's no newly inserted 'data' to compare)
    
-   // Left-Left (LL) Case
+   // Left-Left (LL) Case: Root is heavy on the left and its left child is either balanced or also leans to the left.
    if (balance > 1 && GetBalanceFactor(root->leftChild) >= 0)
       return rightRotate(root);
 
-   // Left-Right (LR) Case
+   // Left-Right (LR) Case: Root is heavy on the left, but its left child leans to the right. This creates a zigzag pattern that requires two rotations to fix.
    if (balance > 1 && GetBalanceFactor(root->leftChild) < 0) {
       root->leftChild = leftRotate(root->leftChild);
       return rightRotate(root);
    }
 
-   // Right-Right (RR) Case
+   // Right-Right (RR) Case: Root is heavy on the right and its right child is either balanced or also leans to the right.
    if (balance < -1 && GetBalanceFactor(root->rightChild) <= 0)
       return leftRotate(root);
 
-   // Right-Left (RL) Case
+   // Right-Left (RL) Case: Root is heavy on the right, but its right child leans to the left. This creates a zigzag pattern that requires two rotations to fix.
    if (balance < -1 && GetBalanceFactor(root->rightChild) > 0) {
       root->rightChild = rightRotate(root->rightChild);
       return leftRotate(root);
